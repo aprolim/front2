@@ -304,7 +304,10 @@
         </div>
       </section>
     </div>
-  </div>
+  
+      <!-- Botón volver -->
+      <BotonVolver />
+</div>
 </template>
 
 <script>

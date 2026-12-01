@@ -53,7 +53,10 @@
     <div v-if="loading" class="loading-container">
       <div class="spinner"></div>
     </div>
-  </div>
+  
+      <!-- Botón volver -->
+      <BotonVolver />
+</div>
 </template>
 
 <script setup>

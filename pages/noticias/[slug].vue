@@ -272,11 +272,12 @@
 
           <div v-else-if="noticiasRelacionadas.length > 0">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div 
-                v-for="(relacionada, idx) in noticiasRelacionadas" 
+              <!-- ✅ <a> real: enlaza internamente las noticias para SEO -->
+              <NuxtLink
+                v-for="(relacionada, idx) in noticiasRelacionadas"
                 :key="idx"
-                class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group"
-                @click="verNoticiaRelacionada(relacionada)"
+                :to="`/noticias/${relacionada.slug}`"
+                class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group block"
               >
                 <div class="relative aspect-[16/9] overflow-hidden">
                   <img 
@@ -306,7 +307,7 @@
                     </span>
                   </div>
                 </div>
-              </div>
+              </NuxtLink>
             </div>
           </div>
 
@@ -325,7 +326,10 @@
         </NuxtLink>
       </div>
     </div>
-  </div>
+  
+      <!-- Botón volver -->
+      <BotonVolver />
+</div>
 </template>
 
 <script setup>

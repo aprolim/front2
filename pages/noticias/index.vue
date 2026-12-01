@@ -28,11 +28,12 @@
       <!-- Grid de noticias -->
       <div v-else-if="todasLasNoticias.length > 0" class="w-[90%] mx-auto">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-[2.5vw] sm:gap-6">
-          <div 
-            v-for="noticia in noticiasPaginadas" 
+          <!-- ✅ <a> real: los buscadores pueden rastrear cada noticia -->
+          <NuxtLink
+            v-for="noticia in noticiasPaginadas"
             :key="noticia._id || noticia.id"
-            class="group rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer hover:scale-[1.02] relative"
-            @click="verNoticia(noticia)"
+            :to="`/noticias/${noticia.slug}`"
+            class="group rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer hover:scale-[1.02] relative block"
           >
             <div class="relative aspect-[4/5] w-full">
               <img 
@@ -63,7 +64,7 @@
                 </div>
               </div>
             </div>
-          </div>
+          </NuxtLink>
         </div>
       </div>
 
@@ -109,6 +110,9 @@
           Siguiente
         </button>
       </div>
+
+      <!-- Botón volver -->
+      <BotonVolver />
     </div>
   </div>
 </template>

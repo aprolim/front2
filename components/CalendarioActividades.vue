@@ -164,23 +164,28 @@
               </template>
 
               <!-- ========================================== -->
-              <!-- VISTA CON IMAGEN (6 de Noviembre)          -->
+              <!-- VISTA SOLO PDF / SOLO IMAGEN               -->
+              <!-- Estado 1 del ciclo: días antes de la       -->
+              <!-- sesión. Se muestra la imagen generada a    -->
+              <!-- partir de la primera página del PDF.       -->
               <!-- ========================================== -->
               <template v-else>
                 <div class="imagen-section">
                   <div class="section-titulo">
-                    <span>Imagen de la sesión</span>
+                    <span>Documento de la sesión</span>
                   </div>
 
-                  <!-- Tarjeta clickeable para abrir el modal -->
+                  <!-- Si hay imagen de preview (generada del PDF) -->
                   <div
+                    v-if="sesionSeleccionada.imagenUrl"
                     class="imagen-card"
-                    @click="abrirModalImagen(sesionSeleccionada.pdfUrl)"
+                    @click="abrirModalImagen(sesionSeleccionada.imagenUrl)"
                   >
                     <div class="imagen-preview">
                       <img
-                        :src="sesionSeleccionada.pdfUrl"
+                        :src="sesionSeleccionada.imagenUrl"
                         alt="Previsualización de la sesión"
+                        loading="lazy"
                       />
                       <div class="imagen-overlay">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -189,6 +194,39 @@
                         <span>Ampliar imagen</span>
                       </div>
                     </div>
+                  </div>
+
+                  <!-- Si no hay preview pero sí PDF, se enlaza directo -->
+                  <a
+                    v-else-if="sesionSeleccionada.pdfUrl"
+                    :href="sesionSeleccionada.pdfUrl"
+                    target="_blank"
+                    rel="noopener"
+                    class="pdf-card"
+                  >
+                    <div class="pdf-card-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                    <div class="pdf-card-info">
+                      <span class="pdf-card-nombre">
+                        {{ sesionSeleccionada.pdfNombre || nombreArchivoPdf(sesionSeleccionada.pdfUrl) }}
+                      </span>
+                      <span class="pdf-card-tipo">PDF · Clic para abrir</span>
+                    </div>
+                    <div class="pdf-card-arrow">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 7l-10 10M17 17V7H7" />
+                      </svg>
+                    </div>
+                  </a>
+
+                  <!-- Sin contenido -->
+                  <div v-else class="timeline-vacio">
+                    <p class="vacio-titulo">Documento no disponible</p>
+                    <p class="vacio-subtitulo">Aún no se ha publicado el documento de esta sesión</p>
                   </div>
                 </div>
               </template>
@@ -225,6 +263,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch, onUnmounted, nextTick } from 'vue'
+import { useCalendarioSesiones } from '~/composables/useCalendarioSesiones'
 
 // ========================================== //
 // PROPS
@@ -237,71 +276,35 @@ const props = defineProps({
 })
 
 // ========================================== //
-// DATA MOCK: 6 SESIONES (5 con video, 1 con imagen)
+// DATOS DESDE EL BACKEND
+//
+// Las sesiones ya no están hardcodeadas: vienen de
+// GET /api/sesiones/calendario, con estos estados:
+//   solo-pdf  → días antes (muestra imagen del PDF)
+//   en-vivo   → el día (iframe de YouTube)
+//   video-pdf → después (grabación + PDF final)
 // ========================================== //
-const sesionesMock = ref([
-  {
-    fecha: '2026-10-14',
-    titulo: 'Sesión Camaral 195ª',
-    hora: '16:00',
-    tipo: 'sesion',
-    tipoLabel: 'Sesión',
-    modality: 'Salón de Sesiones',
-    pdfUrl: '/sesiones/Sesión Camaral 195ª.pdf',
-    youtubeUrl: 'https://www.youtube.com/embed/rmUZwEqxci4'
-  },
-  {
-    fecha: '2026-10-15',
-    titulo: 'Sesión Camaral 196ª',
-    hora: '10:30',
-    tipo: 'sesion',
-    tipoLabel: 'Sesión',
-    modality: 'Salón de Sesiones',
-    pdfUrl: '/sesiones/Sesión Camaral 196ª.pdf',
-    youtubeUrl: 'https://www.youtube.com/embed/ReWQpaerzBM'
-  },
-  {
-    fecha: '2026-10-21',
-    titulo: 'Sesión Camaral 200ª',
-    hora: '10:00',
-    tipo: 'sesion',
-    tipoLabel: 'Sesión',
-    modality: 'Salón de Sesiones',
-    pdfUrl: '/sesiones/Sesión Camaral 200ª.pdf',
-    youtubeUrl: 'https://www.youtube.com/embed/uphj06Fc97U'
-  },
-  {
-    fecha: '2026-10-22',
-    titulo: 'Sesión Camaral 201ª',
-    hora: '09:30',
-    tipo: 'sesion',
-    tipoLabel: 'Sesión',
-    modality: 'Salón de Sesiones',
-    pdfUrl: '/sesiones/Sesión Camaral 201ª.pdf',
-    youtubeUrl: 'https://www.youtube.com/embed/3X5obP1_Lr8'
-  },
-  {
-    fecha: '2026-10-29',
-    titulo: 'Sesión Camaral 203ª',
-    hora: '10:30',
-    tipo: 'sesion',
-    tipoLabel: 'Sesión',
-    modality: 'Salón de Sesiones',
-    pdfUrl: '/sesiones/Sesión Camaral 203ª.pdf',
-    youtubeUrl: 'https://www.youtube.com/embed/O-4ePZSd6Mk'
-  },
-  // NUEVA SESIÓN 6 DE NOVIEMBRE (Solo imagen)
-  {
-    fecha: '2026-11-06',
-    titulo: 'Sesión Camaral 1ª',
-    hora: '15:00',
-    tipo: 'sesion',
-    tipoLabel: 'Sesión',
-    modality: 'Salón de Sesiones',
-    pdfUrl: '/sesiones/Sesión Camaral 01ª.pdf',
-    youtubeUrl: 'https://www.youtube.com/embed/X9N6cO45mRw'
+const {
+  estado: calendarioState,
+  cargar: cargarCalendario,
+  actualizarEnVivo,
+  cargando: calendarioCargando,
+  error: calendarioError
+} = useCalendarioSesiones()
+
+// Lista reactiva de sesiones (mismo formato que el antiguo sesionesMock)
+const sesionesMock = computed(() => calendarioState.value.sesiones)
+
+// Carga inicial: no se espera para no bloquear el render
+try {
+  const p = cargarCalendario()
+  if (p && typeof p.catch === 'function') {
+    p.catch((e) => console.warn('⚠️ [Calendario]', e?.message || e))
   }
-])
+} catch (e) {
+  console.warn('⚠️ [Calendario] Error al iniciar la carga:', e?.message || e)
+}
+
 
 // ========================================== //
 // ESTADO
@@ -314,9 +317,12 @@ const diaSeleccionado = ref(null)
 const modalImagenAbierto = ref(false)
 const imagenModalActual = ref('')
 
-// 🟢 NUEVO ESTADO: Para el modo "en vivo"
-const isLive = ref(false)
-const liveYoutubeId = ref('')
+// 🟢 EN VIVO: el dato viene del backend (sesionesCalendario.isLive)
+//    El ID de YouTube se actualiza cada 60 s con /en-vivo
+const isLive = computed(() => Boolean(calendarioState.value.enVivo))
+const liveYoutubeId = computed(() => calendarioState.value.enVivo?.youtubeId || '')
+const liveTitulo = computed(() => calendarioState.value.enVivo?.titulo || 'Transmisión en Vivo')
+
 let liveInterval = null
 
 const diasSemana = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
@@ -432,41 +438,22 @@ const diasDelMes = computed(() => {
 })
 
 // ========================================== //
-// 🟢 NUEVA FUNCIÓN: Consultar estado en vivo
+// 🟢 ESTADO EN VIVO
+//
+// El backend decide si hay transmisión: GET /api/sesiones/calendario/en-vivo
+// Se consulta cada 60 s. Si falla la red, se mantiene el último estado
+// conocido para evitar parpadeos.
 // ========================================== //
 const fetchLiveStatus = async () => {
-  try {
-    const response = await fetch('https://demoback.senado.gob.bo/api/sesiones')
+  const anterior = isLive.value
+  const resultado = await actualizarEnVivo()
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`)
-    }
-
-    const data = await response.json()
-
-    if (data.success && Array.isArray(data.data)) {
-      // Buscar el video que esté EN VIVO y ACTIVO
-      const liveVideo = data.data.find(v => v.isLive === true && v.isActive === true)
-
-      if (liveVideo && liveVideo.youtubeId) {
-        isLive.value = true
-        liveYoutubeId.value = liveVideo.youtubeId
-        console.log('🔴 Transmisión en vivo detectada:', liveVideo.title)
-      } else {
-        if (isLive.value) {
-          console.log('⚪ Transmisión en vivo finalizada')
-        }
-        isLive.value = false
-        liveYoutubeId.value = ''
-      }
-    } else {
-      isLive.value = false
-      liveYoutubeId.value = ''
-    }
-  } catch (error) {
-    console.error('Error al obtener estado en vivo:', error)
-    // No apagamos el live si ya estaba encendido por un fallo de red
-    // (evita parpadeos). Solo lo apagamos si nunca estuvo encendido.
+  if (Boolean(resultado) !== anterior) {
+    console.log(
+      resultado
+        ? `🔴 Transmisión en vivo detectada: ${resultado.titulo}`
+        : '⚪ Transmisión en vivo finalizada'
+    )
   }
 }
 

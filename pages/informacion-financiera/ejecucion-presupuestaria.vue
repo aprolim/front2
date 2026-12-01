@@ -186,15 +186,19 @@
 
       <!-- Botón de volver -->
       <div class="mt-[8vw] sm:mt-12 text-center">
-        <NuxtLink to="/" class="inline-flex items-center gap-2 text-senado-primary hover:text-senado-primary-dark transition-colors text-[3.3vw] sm:text-[1.1vw] font-medium">
+        <button type="button" class="inline-flex items-center gap-2 text-senado-primary hover:text-senado-primary-dark transition-colors text-[3.3vw] sm:text-[1.1vw] font-medium" @click="volver">
           <Icon name="material-symbols:arrow-back-rounded" class="text-[4.5vw] sm:text-[1.5vw]" />
-          Volver al inicio
-        </NuxtLink>
+          {{ textoVolver }}
+        </button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { useVolver } from '~/composables/useVolver'
+
+const { volver, textoVolver } = useVolver()
+
 // No requiere lógica adicional
 </script>

@@ -4,15 +4,14 @@
 
       <!-- Botón volver -->
       <div class="mb-6">
-        <NuxtLink
-          to="/"
+        <button type="button"    to="/"
           class="inline-flex items-center gap-2 text-gray-600 hover:text-senado-primary transition-colors text-sm"
-        >
+         @click="volver">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
-          Volver al inicio
-        </NuxtLink>
+          {{ textoVolver }}
+        </button>
       </div>
 
       <!-- Hero / Encabezado -->
@@ -57,6 +56,10 @@
 </template>
 
 <script setup>
+import { useVolver } from '~/composables/useVolver'
+
+const { volver, textoVolver } = useVolver()
+
 useHead({
   title: 'Facultades Legislativas | Senado de Bolivia',
   meta: [

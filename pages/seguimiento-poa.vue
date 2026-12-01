@@ -81,16 +81,20 @@
       </div>
 
       <div class="text-center mt-[6vw] sm:mt-8">
-        <NuxtLink to="/" class="inline-flex items-center gap-[1.5vw] sm:gap-2 text-senado-primary hover:text-senado-primary-dark transition-colors text-[3.3vw] sm:text-base font-medium">
+        <button type="button" class="inline-flex items-center gap-[1.5vw] sm:gap-2 text-senado-primary hover:text-senado-primary-dark transition-colors text-[3.3vw] sm:text-base font-medium" @click="volver">
           <Icon name="mdi:arrow-left" class="text-[4vw] sm:text-lg" />
-          Volver al inicio
-        </NuxtLink>
+          {{ textoVolver }}
+        </button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { useVolver } from '~/composables/useVolver'
+
+const { volver, textoVolver } = useVolver()
+
 import { ref, computed } from 'vue'
 
 const trimestreActivo = ref('t1')

@@ -3,10 +3,10 @@
   <div class="min-h-screen bg-gray-50 py-8">
     <div class="w-[95%] max-w-[1600px] xl:max-w-[1800px] 2xl:max-w-[95%] mx-auto">
       <div class="mb-6">
-        <NuxtLink to="/" class="inline-flex items-center gap-2 text-[#611717] hover:text-[#3a060d] transition-colors text-sm font-medium">
+        <button type="button" class="inline-flex items-center gap-2 text-[#611717] hover:text-[#3a060d] transition-colors text-sm font-medium" @click="volver">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
-          Volver al inicio
-        </NuxtLink>
+          {{ textoVolver }}
+        </button>
       </div>
       <div class="mb-6">
         <div class="inline-block bg-[#611717] text-white text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">Gestión</div>
@@ -159,6 +159,10 @@
 </template>
 
 <script setup>
+import { useVolver } from '~/composables/useVolver'
+
+const { volver, textoVolver } = useVolver()
+
 import { ref, computed, onMounted } from 'vue'
 import { useGestionStore } from '~/stores/gestion'
 

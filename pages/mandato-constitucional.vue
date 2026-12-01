@@ -282,13 +282,12 @@
 
       <!-- Botón de volver -->
       <div class="mt-[6vw] sm:mt-16 text-center pb-8">
-        <NuxtLink
-          to="/"
+        <button type="button"    to="/"
           class="inline-flex items-center gap-2 text-senado-primary hover:text-senado-primary-dark transition-colors text-[3.3vw] sm:text-base font-medium"
-        >
+         @click="volver">
           <Icon name="material-symbols:arrow-back-rounded" class="text-xl sm:text-2xl" />
-          Volver al inicio
-        </NuxtLink>
+          {{ textoVolver }}
+        </button>
       </div>
     </div>
 
@@ -348,6 +347,10 @@
 </template>
 
 <script setup>
+import { useVolver } from '~/composables/useVolver'
+
+const { volver, textoVolver } = useVolver()
+
 import { ref, onMounted, onUnmounted } from 'vue'
 
 // Configuración del carrusel

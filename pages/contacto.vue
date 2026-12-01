@@ -299,7 +299,10 @@
 
 
     </main>
-  </div>
+  
+      <!-- Botón volver -->
+      <BotonVolver />
+</div>
 </template>
 
 <script setup>

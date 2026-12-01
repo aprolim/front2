@@ -66,14 +66,15 @@
           <Icon name="mdi:open-in-new" class="w-4 h-4 opacity-80" />
         </a>
 
-        <!-- Volver al inicio (AHORA ABAJO) -->
-        <NuxtLink 
-          to="/" 
+        <!-- Volver: regresa a la página anterior si existe -->
+        <button
+          type="button"
           class="inline-flex items-center gap-2 text-senado-primary hover:text-senado-primary-dark transition-colors text-[1.1vw] font-medium mt-2"
+          @click="volver"
         >
           <Icon name="mdi:arrow-left" class="w-5 h-5" />
-          Volver al inicio
-        </NuxtLink>
+          {{ textoVolver }}
+        </button>
 
       </div>
     </div>
@@ -434,6 +435,10 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import { useVolver } from '~/composables/useVolver'
+
+// Volver a la página anterior (o al inicio si no hay historial)
+const { volver, textoVolver } = useVolver()
 
 // ============================================ //
 // IMPORTAR PDF.JS VERSIÓN LEGACY

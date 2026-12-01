@@ -11,11 +11,12 @@
 
     <!-- Grid de noticias -->
     <div v-if="!loading && noticias.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div
+      <!-- ✅ <a> real: rastreable por buscadores -->
+      <NuxtLink
         v-for="noticia in noticiasMostradas"
         :key="noticia.id"
-        class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group"
-        @click="irANoticia(noticia)"
+        :to="`/noticias/${noticia.slug}`"
+        class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group block"
       >
         <div class="relative aspect-[16/9] overflow-hidden">
           <img
@@ -54,7 +55,7 @@
             </span>
           </div>
         </div>
-      </div>
+      </NuxtLink>
     </div>
 
     <!-- Estado de carga -->
@@ -72,7 +73,6 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { useNoticias } from '~/composables/useNoticias'
 
 const props = defineProps({
@@ -90,7 +90,6 @@ const props = defineProps({
   }
 })
 
-const router = useRouter()
 const noticias = ref([])
 const loading = ref(false)
 
@@ -111,12 +110,6 @@ const formatearFecha = (fecha) => {
     month: 'long', 
     year: 'numeric' 
   })
-}
-
-const irANoticia = (noticia) => {
-  if (noticia && noticia.slug) {
-    router.push(`/noticias/${noticia.slug}`)
-  }
 }
 
 const noticiasMostradas = computed(() => {

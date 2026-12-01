@@ -3,15 +3,14 @@
     <div class="w-[90%] max-w-6xl">
       <!-- Botón volver -->
       <div class="mb-[4vw] sm:mb-6">
-        <NuxtLink 
-          to="/" 
+        <button type="button"     to="/" 
           class="inline-flex items-center gap-2 text-gray-600 hover:text-senado-primary transition-colors text-[3.6vw] sm:text-[1vw]"
-        >
+         @click="volver">
           <svg class="w-[5vw] sm:w-5 h-[5vw] sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
-          Volver al inicio
-        </NuxtLink>
+          {{ textoVolver }}
+        </button>
       </div>
 
       <!-- ========================================== -->
@@ -205,6 +204,10 @@
 </template>
 
 <script setup>
+import { useVolver } from '~/composables/useVolver'
+
+const { volver, textoVolver } = useVolver()
+
 import { ref, computed, onMounted, nextTick, onUnmounted } from 'vue'
 import * as pdfjsLib from 'pdfjs-dist'
 

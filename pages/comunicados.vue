@@ -583,7 +583,10 @@
         </div>
       </Transition>
     </Teleport>
-  </div>
+  
+      <!-- Botón volver -->
+      <BotonVolver />
+</div>
 </template>
 
 <script setup>

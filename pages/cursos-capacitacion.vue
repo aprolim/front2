@@ -402,7 +402,10 @@
         </div>
       </div>
     </Teleport>
-  </div>
+  
+      <!-- Botón volver -->
+      <BotonVolver />
+</div>
 </template>
 
 <script>

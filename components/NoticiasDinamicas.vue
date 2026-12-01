@@ -15,10 +15,11 @@
       </div>
 
       <!-- Noticia principal -->
-      <div
+      <!-- ✅ Es un <a> real (NuxtLink): los buscadores pueden rastrearlo -->
+      <NuxtLink
         v-else-if="noticiaPrincipal"
-        class="group cursor-pointer"
-        @click="irANoticia(noticiaPrincipal)"
+        :to="`/noticias/${noticiaPrincipal.slug}`"
+        class="group cursor-pointer block"
       >
         <div class="w-full">
           <div class="relative overflow-hidden rounded-t-lg aspect-[18/9] bg-gray-100">
@@ -49,7 +50,7 @@
             {{ formatearFecha(noticiaPrincipal.publishedAt || noticiaPrincipal.fecha) }}
           </p>
         </div>
-      </div>
+      </NuxtLink>
 
       <!-- Sin noticias -->
       <div v-else class="w-full text-center py-12 bg-gray-50 rounded-lg">
@@ -79,12 +80,13 @@
       </div>
 
       <!-- Noticias secundarias -->
+      <!-- ✅ Cada una es un <a> real: rastreable por buscadores -->
       <template v-else-if="noticiasSecundarias.length > 0">
-        <div
+        <NuxtLink
           v-for="noticia in noticiasSecundarias"
           :key="noticia.id || noticia._id"
-          class="bg-white hover:shadow-lg transition-shadow overflow-hidden cursor-pointer group"
-          @click="irANoticia(noticia)"
+          :to="`/noticias/${noticia.slug}`"
+          class="bg-white hover:shadow-lg transition-shadow overflow-hidden cursor-pointer group block"
         >
           <div class="h-[1.8vw] md:h-[0.6vw] bg-senado-gold-dark"></div>
           <div class="p-[3vw] md:p-[1vw]">
@@ -96,7 +98,7 @@
               {{ formatearFecha(noticia.publishedAt || noticia.fecha) }}
             </p>
           </div>
-        </div>
+        </NuxtLink>
       </template>
 
       <!-- Sin noticias secundarias -->
@@ -119,7 +121,6 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useNoticiasStore } from '~/stores/noticias'
 
@@ -131,7 +132,6 @@ const props = defineProps({
   autoLoad: { type: Boolean, default: true },
 })
 
-const router = useRouter()
 const imagenError = ref(false)
 
 // ==========================================
@@ -179,12 +179,6 @@ const formatearFecha = (fecha) => {
 const obtenerImagen = (noticia) => {
   if (!noticia) return '/images/default-news.jpg'
   return noticia.featuredImage?.url || noticia.imagen || '/images/default-news.jpg'
-}
-
-const irANoticia = (noticia) => {
-  if (noticia?.slug) {
-    router.push(`/noticias/${noticia.slug}`)
-  }
 }
 
 // ==========================================

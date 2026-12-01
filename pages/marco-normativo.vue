@@ -131,10 +131,10 @@
 
       <!-- Botón volver -->
       <div class="text-center mt-12">
-        <NuxtLink to="/" class="inline-flex items-center gap-2 text-senado-primary hover:text-senado-primary-dark transition-colors text-[1.1vw] font-medium">
+        <button type="button" class="inline-flex items-center gap-2 text-senado-primary hover:text-senado-primary-dark transition-colors text-[1.1vw] font-medium" @click="volver">
           <Icon name="mdi:arrow-left" class="w-5 h-5" />
-          Volver al inicio
-        </NuxtLink>
+          {{ textoVolver }}
+        </button>
       </div>
     </div>
 
@@ -238,6 +238,10 @@
 </template>
 
 <script setup>
+import { useVolver } from '~/composables/useVolver'
+
+const { volver, textoVolver } = useVolver()
+
 import { ref, computed, onMounted, nextTick, onUnmounted } from 'vue'
 import * as pdfjsLib from 'pdfjs-dist'
 

@@ -62,7 +62,10 @@
     <main class="w-full max-w-[1400px] mx-auto px-4 pt-6">
       <DescubraSenado :filtro-departamento-externo="filtroDepartamento" />
     </main>
-  </div>
+  
+      <!-- Botón volver -->
+      <BotonVolver />
+</div>
 </template>
 
 <script setup>

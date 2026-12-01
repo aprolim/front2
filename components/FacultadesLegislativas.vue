@@ -6,6 +6,24 @@
       Facultades Constitucionales
     </h2>
 
+    <!-- ========================================== -->
+    <!-- BOTONES DE GESTIÓN LEGISLATIVA             -->
+    <!-- ========================================== -->
+    <div class="m-[2vw] flex flex-wrap items-center justify-center gap-3">
+      <button
+        v-for="g in gestiones"
+        :key="g.id"
+        @click="cambiarGestion(g.id)"
+        class="px-5 py-2 rounded-full text-[3.4vw] md:text-[1vw] font-semibold border-2 transition-all duration-200"
+        :class="esGestionActiva(g.id)
+          ? 'bg-senado-primary text-white border-senado-primary shadow-md'
+          : 'bg-senado-gold-lightest3 text-senado-primary border-senado-gold-light hover:bg-senado-gold-light'"
+        :title="`Ver legislación de la gestión ${g.label}`"
+      >
+        Legislación {{ g.label }}
+      </button>
+    </div>
+
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
       <!-- ========================================== -->
@@ -96,23 +114,7 @@
       </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- BOTONES DE GESTIÓN LEGISLATIVA             -->
-    <!-- ========================================== -->
-    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-      <button
-        v-for="g in gestiones"
-        :key="g.id"
-        @click="cambiarGestion(g.id)"
-        class="px-5 py-2 rounded-full text-[3.4vw] md:text-[1vw] font-semibold border-2 transition-all duration-200"
-        :class="esGestionActiva(g.id)
-          ? 'bg-senado-primary text-white border-senado-primary shadow-md'
-          : 'bg-senado-gold-lightest3 text-senado-primary border-senado-gold-light hover:bg-senado-gold-light'"
-        :title="`Ver legislación de la gestión ${g.label}`"
-      >
-        Legislación {{ g.label }}
-      </button>
-    </div>
+
   </div>
 </template>
 

@@ -65,12 +65,12 @@
 
       <!-- Botón volver -->
       <div class="text-center pt-[4vw] sm:pt-8">
-        <NuxtLink to="/" class="inline-flex items-center gap-[2vw] sm:gap-3 text-senado-primary hover:text-senado-primary-dark transition-all duration-300 text-[3.3vw] sm:text-base md:text-lg font-medium group">
+        <button type="button" class="inline-flex items-center gap-[2vw] sm:gap-3 text-senado-primary hover:text-senado-primary-dark transition-all duration-300 text-[3.3vw] sm:text-base md:text-lg font-medium group" @click="volver">
           <span class="w-[10vw] sm:w-10 h-[10vw] sm:h-10 rounded-full border-2 border-senado-primary/30 flex items-center justify-center group-hover:border-senado-primary group-hover:bg-senado-primary/5 transition-all duration-300">
             <Icon name="mdi:arrow-left" class="text-[5vw] sm:text-xl" />
           </span>
-          Volver al inicio
-        </NuxtLink>
+          {{ textoVolver }}
+        </button>
       </div>
     </div>
 
@@ -80,6 +80,10 @@
 </template>
 
 <script setup>
+import { useVolver } from '~/composables/useVolver'
+
+const { volver, textoVolver } = useVolver()
+
 const valores = [
   { nombre: 'Integridad', icono: 'mdi:shield-check', descripcion: 'Actuar con rectitud, honestidad y coherencia, priorizando el interés público en el ejercicio de la función institucional.' },
   { nombre: 'Probidad', icono: 'mdi:handshake', descripcion: 'Desempeñar la función pública con honradez, transparencia y responsabilidad, evitando cualquier actuación contraria a los intereses del Estado.' },

@@ -302,15 +302,14 @@
       <!-- BOTÓN VOLVER                              -->
       <!-- ========================================== -->
       <div class="text-center mt-[8vw] sm:mt-12">
-        <NuxtLink 
-          to="/" 
+        <button type="button"     to="/" 
           class="inline-flex items-center gap-[1.5vw] sm:gap-2 text-senado-primary hover:text-senado-primary-dark transition-colors text-[3.6vw] sm:text-[1.1vw] font-medium"
-        >
+         @click="volver">
           <svg class="w-[4vw] sm:w-[1.2vw] h-[4vw] sm:h-[1.2vw]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
-          Volver al inicio
-        </NuxtLink>
+          {{ textoVolver }}
+        </button>
       </div>
     </div>
 
@@ -400,6 +399,10 @@
 </template>
 
 <script setup>
+import { useVolver } from '~/composables/useVolver'
+
+const { volver, textoVolver } = useVolver()
+
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 
 // ============================================

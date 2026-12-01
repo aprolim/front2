@@ -44,11 +44,17 @@
             class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden hover:shadow-2xl transition-shadow"
           >
             <div class="flex flex-col md:flex-row items-center p-8 gap-8">
-              <div class="flex-shrink-0">
+              <!-- ✅ La foto es un enlace al perfil del senador -->
+              <NuxtLink
+                :to="`/senador/${directiva.presidente.slug}`"
+                class="flex-shrink-0 group"
+                :aria-label="`Ver perfil de ${directiva.presidente.name}`"
+                :title="`Ver perfil de ${directiva.presidente.name}`"
+              >
                 <img
                   :src="getImageUrl(directiva.presidente.foto)"
                   :alt="directiva.presidente.name"
-                  class="w-[14vw] h-[14vw] rounded-full object-cover border-4 shadow-lg bg-gray-200"
+                  class="w-[14vw] h-[14vw] rounded-full object-cover border-4 shadow-lg bg-gray-200 transition-transform duration-300 group-hover:scale-105"
                   width="200"
                   height="200"
                   fetchpriority="high"
@@ -56,10 +62,16 @@
                   :style="{ borderColor: directiva.presidente.partyColor || '#e3d194' }"
                   @error="(e) => e.target.src = defaultAvatar"
                 />
-              </div>
+              </NuxtLink>
               <div class="flex-1 text-center md:text-left">
                 <h2 class="text-2xl md:text-3xl font-bold text-senado-primary">
-                  {{ directiva.presidente.name }}
+                  <!-- ✅ El nombre también enlaza al perfil -->
+                  <NuxtLink
+                    :to="`/senador/${directiva.presidente.slug}`"
+                    class="hover:underline"
+                  >
+                    {{ directiva.presidente.name }}
+                  </NuxtLink>
                 </h2>
                 <div class="flex items-center justify-center md:justify-start gap-3 mt-2 flex-wrap">
                   <span
@@ -78,12 +90,6 @@
                 <p class="text-senado-primary font-semibold mt-3 text-lg">
                   Presidente del Senado
                 </p>
-                <NuxtLink
-                  :to="`/senador/${directiva.presidente.slug}`"
-                  class="inline-flex items-center gap-2 mt-4 text-senado-primary hover:text-senado-primary-dark font-medium transition-colors"
-                >
-                  Ver perfil completo →
-                </NuxtLink>
               </div>
             </div>
           </div>
@@ -102,16 +108,30 @@
               class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow"
             >
               <div class="flex items-center gap-4 p-6">
-                <img
-                  :src="getImageUrl(cargo.foto)"
-                  :alt="cargo.name"
-                  class="w-[12vw] h-[12vw] rounded-full object-cover border-2 flex-shrink-0"
-                  :style="{ borderColor: cargo.partyColor || '#ccc' }"
-                  @error="(e) => e.target.src = defaultAvatar"
-                />
+                <!-- ✅ La foto es un enlace al perfil del senador -->
+                <NuxtLink
+                  :to="`/senador/${cargo.slug}`"
+                  class="flex-shrink-0 group"
+                  :aria-label="`Ver perfil de ${cargo.name}`"
+                  :title="`Ver perfil de ${cargo.name}`"
+                >
+                  <img
+                    :src="getImageUrl(cargo.foto)"
+                    :alt="cargo.name"
+                    class="w-[12vw] h-[12vw] rounded-full object-cover border-2 transition-transform duration-300 group-hover:scale-105"
+                    :style="{ borderColor: cargo.partyColor || '#ccc' }"
+                    @error="(e) => e.target.src = defaultAvatar"
+                  />
+                </NuxtLink>
                 <div class="flex-1 min-w-0">
                   <h3 class="text-lg font-bold text-senado-primary">
-                    {{ cargo.name }}
+                    <!-- ✅ El nombre también enlaza al perfil -->
+                    <NuxtLink
+                      :to="`/senador/${cargo.slug}`"
+                      class="hover:underline"
+                    >
+                      {{ cargo.name }}
+                    </NuxtLink>
                   </h3>
                   <div class="flex items-center gap-2 flex-wrap mt-1">
                     <span
@@ -130,12 +150,6 @@
                   <p class="text-sm font-semibold text-senado-primary mt-2">
                     {{ cargo.cargo || 'Vicepresidencia' }}
                   </p>
-                  <NuxtLink
-                    :to="`/senador/${cargo.slug}`"
-                    class="text-sm text-senado-primary hover:text-senado-primary-dark font-medium transition-colors inline-block mt-1"
-                  >
-                    Ver perfil →
-                  </NuxtLink>
                 </div>
               </div>
             </div>
@@ -155,15 +169,29 @@
               class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow"
             >
               <div class="flex flex-col items-center p-6 text-center">
-                <img
-                  :src="getImageUrl(cargo.foto)"
-                  :alt="cargo.name"
-                  class="w-[12vw] h-[12vw] rounded-full object-cover border-2 flex-shrink-0"
-                  :style="{ borderColor: cargo.partyColor || '#ccc' }"
-                  @error="(e) => e.target.src = defaultAvatar"
-                />
+                <!-- ✅ La foto es un enlace al perfil del senador -->
+                <NuxtLink
+                  :to="`/senador/${cargo.slug}`"
+                  class="group"
+                  :aria-label="`Ver perfil de ${cargo.name}`"
+                  :title="`Ver perfil de ${cargo.name}`"
+                >
+                  <img
+                    :src="getImageUrl(cargo.foto)"
+                    :alt="cargo.name"
+                    class="w-[12vw] h-[12vw] rounded-full object-cover border-2 transition-transform duration-300 group-hover:scale-105"
+                    :style="{ borderColor: cargo.partyColor || '#ccc' }"
+                    @error="(e) => e.target.src = defaultAvatar"
+                  />
+                </NuxtLink>
                 <h3 class="text-base font-bold text-senado-primary mt-3 truncate w-full">
-                  {{ cargo.name }}
+                  <!-- ✅ El nombre también enlaza al perfil -->
+                  <NuxtLink
+                    :to="`/senador/${cargo.slug}`"
+                    class="hover:underline"
+                  >
+                    {{ cargo.name }}
+                  </NuxtLink>
                 </h3>
                 <div class="flex items-center gap-2 flex-wrap mt-1 justify-center">
                   <span
@@ -179,12 +207,6 @@
                 <p class="text-sm font-semibold text-senado-primary mt-2">
                   {{ cargo.cargo || 'Secretaría' }}
                 </p>
-                <NuxtLink
-                  :to="`/senador/${cargo.slug}`"
-                  class="text-sm text-senado-primary hover:text-senado-primary-dark font-medium transition-colors inline-block mt-2"
-                >
-                  Ver perfil →
-                </NuxtLink>
               </div>
             </div>
           </div>
@@ -193,24 +215,27 @@
 
       <!-- Botón volver -->
       <div class="text-center">
-        <NuxtLink
-          to="/"
+        <button type="button"    to="/"
           class="inline-flex items-center gap-2 text-senado-primary hover:text-senado-primary-dark transition-colors text-[1.1vw] font-medium"
-        >
+         @click="volver">
           <ClientOnly>
             <Icon name="material-symbols:arrow-back-rounded" class="text-[1.5vw]" />
             <template #fallback>
               <span class="text-[1.5vw]">←</span>
             </template>
           </ClientOnly>
-          Volver al inicio
-        </NuxtLink>
+          {{ textoVolver }}
+        </button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { useVolver } from '~/composables/useVolver'
+
+const { volver, textoVolver } = useVolver()
+
 import { ref, onMounted } from 'vue'
 
 const defaultAvatar = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%23e5e7eb%22/%3E%3Ctext x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%239ca3af%22 font-size=%2240%22 font-family=%22sans-serif%22%3E👤%3C/text%3E%3C/svg%3E'
