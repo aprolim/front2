@@ -344,6 +344,7 @@ onMounted(() => {
   // Re-lee la gestion guardada (en SSR el store nace sin localStorage)
   gestionStore.sincronizarDesdeStorage()
   cargarDocumentos()
+  cargarProyectistas()
 })
 </script>
 
