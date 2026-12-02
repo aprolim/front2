@@ -309,6 +309,9 @@ useHead({
 const config = useRuntimeConfig()
 const API_BASE_URL = config.public.apiUrl || 'https://demoback.senado.gob.bo/api'
 
+// Ruta actual: permite leer ?proyectista= para llegar ya filtrado
+const route = useRoute()
+
 // Gestion legislativa activa (persistida)
 const gestionStore = useGestionStore()
 
@@ -541,6 +544,14 @@ const nextPage = () => {
 onMounted(() => {
   // Re-lee la gestion guardada (en SSR el store nace sin localStorage)
   gestionStore.sincronizarDesdeStorage()
+
+  // Si se llega desde el perfil de un senador (?proyectista=Nombre),
+  // se aplica ese filtro antes de la primera carga.
+  const proyectistaUrl = route.query.proyectista
+  if (proyectistaUrl && typeof proyectistaUrl === 'string' && proyectistaUrl.trim()) {
+    filters.value.peticionario = proyectistaUrl.trim()
+  }
+
   cargarDocumentos()
   cargarPeticionarios()
 })

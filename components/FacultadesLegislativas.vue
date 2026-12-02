@@ -29,7 +29,7 @@
       <!-- ========================================== -->
       <!-- LEGISLACIÓN                               -->
       <!-- ========================================== -->
-      <div class="bg-senado-gold-lightest3 rounded-[4.5vw] md:rounded-[1.5vw] hover:shadow-lg transition-shadow overflow-hidden">
+      <div class="bg-senado-gold-lightest2 rounded-[4.5vw] md:rounded-[1.5vw] hover:shadow-lg transition-shadow overflow-hidden">
         <div class="bg-senado-gold-light text-black px-4 py-2 text-[4.2vw] md:text-[1.4vw] text-center font-[500]">
           LEGISLACIÓN
         </div>

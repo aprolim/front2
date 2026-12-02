@@ -107,6 +107,18 @@
           </div>
         </div>
 
+        <!-- ============================================ -->
+        <!-- TRABAJO LEGISLATIVO DEL SUPLENTE              -->
+        <!-- Mismos 6 contadores que el perfil del titular -->
+        <!-- ============================================ -->
+        <div class="border-b border-gray-200 bg-[#FDFCF8]">
+          <ConteosLegislativos
+            v-if="suplente.name && suplente.slug"
+            :nombre="suplente.name"
+            :slug="suplente.slug"
+          />
+        </div>
+
         <!-- SEGUNDA FILA: 3 columnas iguales -->
         <div class="grid grid-cols-1 sm:grid-cols-3">
           <!-- Columna 1: Datos personales del suplente -->
@@ -284,6 +296,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useSenadores } from '~/composables/useSenadores'
 import NoticiasSenador from '~/components/NoticiasSenador.vue'
+import ConteosLegislativos from '~/components/senador/ConteosLegislativos.vue'
 
 const route = useRoute()
 const { getSuplenteBySlug, cargando, error } = useSenadores()

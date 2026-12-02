@@ -16,7 +16,7 @@
 
           <div class="mes-titulo">
             <span class="mes-nombre">{{ nombreMes }}</span>
-            <span class="mes-año">{{ añoActual }}</span>
+            <span class="mes-nombre">{{ añoActual }}</span>
           </div>
 
           <button @click="cambiarMes(1)" class="btn-nav" aria-label="Mes siguiente">

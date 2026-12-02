@@ -83,10 +83,7 @@
                 </div>
                 
                 <!-- 🔥 SE ELIMINÓ LA ETIQUETA AZUL DE "Comisión" AQUÍ -->
-                
-                <span class="text-[0.7vw] text-gray-400">
-                  {{ (comision.comites || []).length }} comités
-                </span>
+                <!-- 🔥 SE ELIMINÓ EL CONTADOR "N comités" AQUÍ -->
                 <span v-if="comision.destacado" class="text-[0.65vw] font-semibold px-[0.8vw] py-[0.25vw] rounded-full bg-yellow-100 text-yellow-700">
                   ✦ Coincidencia
                 </span>
@@ -104,76 +101,82 @@
               class="overflow-hidden transition-all duration-300 ease-out"
               :class="isOpen(comision.nombre) ? 'max-h-[6000px] opacity-100' : 'max-h-0 opacity-0'"
             >
-              <div class="px-[3vw] pb-[3vw] pt-[1vw]">
+              <div class="px-[2vw] pb-[1.5vw] pt-[0.8vw]">
 
-                  <!-- Presidente (Centrado) -->
-                  <div v-if="comision.presidente" class="mb-[2.5vw]">
-                    <div class="w-full bg-gray-50 rounded-[0.8vw] p-[3vw] border border-gray-100 flex flex-col items-center justify-center text-center">
-                      
-                      <NuxtLink
-                        :to="`/senador/${generarSlug(comision.presidente.nombreCompleto)}`"
-                        class="flex-shrink-0 mb-[1.5vw]"
-                      >
-                        <img
-                          :src="getImageUrl(comision.presidente.foto)"
-                          :alt="comision.presidente.nombreCompleto"
-                          width="200"
-                          height="200"
-                          loading="eager"
-                          decoding="async"
-                          class="w-[14vw] h-[14vw] rounded-full object-cover border-[0.25vw] shadow-md hover:scale-105 transition-transform bg-gray-200"
-                          :style="{ borderColor: comision.presidente.color || '#ccc' }"
-                          @error="(e) => e.target.src = defaultAvatar"
-                        />
-                      </NuxtLink>
-                      
-                      <div class="flex flex-col items-center gap-[0.5vw]">
+                  <!-- Presidente: foto a la izquierda y texto a la derecha,
+                       formando un bloque que va CENTRADO en la tarjeta -->
+                  <div v-if="comision.presidente" class="mb-[1vw]">
+                    <div class="w-full bg-gray-50 rounded-[0.8vw] px-[2vw] py-[1vw] border border-gray-100 flex items-center justify-center">
+                      <!-- Bloque interno: se centra como conjunto y mantiene
+                           la foto a la izquierda del texto -->
+                      <div class="flex items-center gap-[1.5vw]">
+
                         <NuxtLink
                           :to="`/senador/${generarSlug(comision.presidente.nombreCompleto)}`"
-                          class="text-[1.8vw] font-bold text-senado-primary hover:underline mb-[0.5vw] text-center leading-tight"
+                          class="flex-shrink-0"
                         >
-                          {{ comision.presidente.nombreCompleto }}
+                          <img
+                            :src="getImageUrl(comision.presidente.foto)"
+                            :alt="comision.presidente.nombreCompleto"
+                            width="160"
+                            height="160"
+                            loading="eager"
+                            decoding="async"
+                            class="w-[8vw] h-[8vw] rounded-full object-cover border-[0.2vw] flex-shrink-0 bg-gray-200 hover:scale-105 transition-transform"
+                            :style="{ borderColor: comision.presidente.color || '#ccc' }"
+                            @error="(e) => e.target.src = defaultAvatar"
+                          />
                         </NuxtLink>
-                        
-                        <span class="text-[1.3vw] font-bold text-gray-800 uppercase tracking-wider">
-                          {{ obtenerPrimeraPalabra(comision.presidente.cargo) || 'SENADOR' }}
-                        </span>
-                        
-                        <span
-                          class="text-[1.4vw] font-bold px-[2vw] py-[0.5vw] rounded-md whitespace-nowrap tracking-wide shadow-sm mt-[0.2vw]"
-                          :style="{
-                            backgroundColor: comision.presidente.color + '20',
-                            color: comision.presidente.color || '#666',
-                            border: `2px solid ${comision.presidente.color || '#ccc'}`
-                          }"
-                        >
+
+                        <div class="min-w-0 flex flex-col gap-[0.25vw]">
+                          <NuxtLink
+                            :to="`/senador/${generarSlug(comision.presidente.nombreCompleto)}`"
+                            class="text-[1.1vw] font-bold text-senado-primary hover:underline leading-tight"
+                          >
+                            {{ comision.presidente.nombreCompleto }}
+                          </NuxtLink>
+
+                          <span class="text-[0.95vw] font-bold text-gray-800 uppercase tracking-wider mt-[0.15vw]">
+                            {{ obtenerPrimeraPalabra(comision.presidente.cargo) || 'SENADOR' }}
+                          </span>
+
+                          <span
+                            class="self-start text-[1vw] font-bold px-[1.2vw] py-[0.3vw] rounded-md whitespace-nowrap tracking-wide shadow-sm"
+                            :style="{
+                              backgroundColor: comision.presidente.color + '20',
+                              color: comision.presidente.color || '#666',
+                              border: `1px solid ${comision.presidente.color || '#ccc'}`
+                            }"
+                          >
                           {{ comision.presidente.partido }}
                         </span>
+                        </div>
+
                       </div>
 
                     </div>
                   </div>
 
                   <!-- Comités (En 2 Columnas, alturas iguales) -->
-                  <div v-if="comision.comites && comision.comites.length > 0" class="border-t border-gray-100 pt-[1.5vw]">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-[1.5vw] items-stretch">
+                  <div v-if="comision.comites && comision.comites.length > 0" class="border-t border-gray-100 pt-[1vw]">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-[1vw] items-stretch">
                       <div
                         v-for="comite in comision.comites"
                         :key="comite.nombre"
-                        class="bg-gray-50 rounded-[0.8vw] p-[2vw] border flex flex-col h-full"
+                        class="bg-gray-50 rounded-[0.8vw] px-[1.5vw] py-[1vw] border flex flex-col h-full"
                         :class="comite.destacado ? 'border-senado-primary border-2 bg-senado-gold-lightest' : 'border-gray-100'"
                       >
                         <!-- Título del comité (arriba) -->
-                        <div class="flex items-start gap-[0.8vw] flex-wrap mb-[1.5vw]">
-                          <h4 class="font-semibold text-gray-800 text-[1.3vw] leading-tight" v-html="resaltarTexto(comite.nombre)"></h4>
+                        <div class="flex items-start gap-[0.6vw] flex-wrap mb-[0.8vw]">
+                          <h4 class="font-semibold text-gray-800 text-[1vw] leading-tight" v-html="resaltarTexto(formatearTitulo(comite.nombre))"></h4>
                           
-                          <span v-if="comite.destacado" class="text-[0.65vw] font-semibold px-[0.7vw] py-[0.15vw] rounded-full bg-yellow-100 text-yellow-700 mt-[0.2vw]">
+                          <span v-if="comite.destacado" class="text-[0.6vw] font-semibold px-[0.6vw] py-[0.15vw] rounded-full bg-yellow-100 text-yellow-700 mt-[0.2vw]">
                             ✦ Coincidencia
                           </span>
                         </div>
 
                         <!-- Tarjeta del Secretario -->
-                        <div v-if="comite.secretario" class="w-full bg-white rounded-[0.8vw] p-[2vw] border border-gray-100 flex items-center gap-[2.5vw] mt-auto">
+                        <div v-if="comite.secretario" class="w-full bg-white rounded-[0.8vw] px-[1.5vw] py-[1vw] border border-gray-100 flex items-center gap-[1.5vw] mt-auto">
                           <NuxtLink
                             :to="`/senador/${generarSlug(comite.secretario.nombreCompleto)}`"
                             class="flex-shrink-0"
@@ -185,28 +188,28 @@
                               height="160"
                               loading="eager"
                               decoding="async"
-                              class="w-[11vw] h-[11vw] rounded-full object-cover border-[0.2vw] flex-shrink-0 bg-gray-200"
+                              class="w-[8vw] h-[8vw] rounded-full object-cover border-[0.2vw] flex-shrink-0 bg-gray-200"
                               :style="{ borderColor: comite.secretario.color || '#ccc' }"
                               @error="(e) => e.target.src = defaultAvatar"
                             />
                           </NuxtLink>
-                          <div class="flex-1 min-w-0 flex flex-col gap-[0.5vw]">
+                          <div class="flex-1 min-w-0 flex flex-col gap-[0.3vw]">
                             <div class="flex items-center flex-wrap w-full">
                               <NuxtLink
                                 :to="`/senador/${generarSlug(comite.secretario.nombreCompleto)}`"
-                                class="text-[1.3vw] font-bold text-senado-primary hover:underline leading-tight break-words"
+                                class="text-[1.1vw] font-bold text-senado-primary hover:underline leading-tight break-words"
                               >
                                 {{ comite.secretario.nombreCompleto }}
                               </NuxtLink>
                             </div>
                             
                             <!-- Cargo arriba y Partido abajo -->
-                            <div class="flex flex-col items-start gap-[0.4vw]">
-                              <span class="text-[1.1vw] font-bold text-gray-800 uppercase tracking-wider mt-[0.2vw]">
+                            <div class="flex flex-col items-start gap-[0.25vw]">
+                              <span class="text-[0.95vw] font-bold text-gray-800 uppercase tracking-wider mt-[0.15vw]">
                                 {{ obtenerPrimeraPalabra(comite.secretario.cargo) || 'SENADOR' }}
                               </span>
                               <span
-                                class="text-[1.2vw] font-bold px-[1.5vw] py-[0.4vw] rounded-md whitespace-nowrap tracking-wide shadow-sm"
+                                class="text-[1vw] font-bold px-[1.2vw] py-[0.3vw] rounded-md whitespace-nowrap tracking-wide shadow-sm"
                                 :style="{
                                   backgroundColor: comite.secretario.color + '20',
                                   color: comite.secretario.color || '#666',
@@ -396,6 +399,61 @@ const precargarImagenes = async (urls, concurrencia = 6) => {
   await Promise.all(
     Array.from({ length: Math.min(concurrencia, urls.length) }, trabajador)
   )
+}
+
+// ========================================== //
+// FORMATO DE TÍTULOS
+// ========================================== //
+
+/**
+ * Conectores que van en minúscula cuando NO son la primera palabra.
+ * Ej: "Comité de Constitución, Legislación e Interpretación Legislativa"
+ */
+const CONECTORES = new Set([
+  'de', 'del', 'la', 'las', 'el', 'los', 'y', 'e', 'o', 'u', 'a', 'al',
+  'en', 'con', 'por', 'para', 'sin', 'sobre', 'entre', 'ante', 'bajo',
+  'contra', 'desde', 'hasta', 'según', 'tras', 'via', 'vía'
+])
+
+/** Nombres propios que conservan su forma original. */
+const EXCEPCIONES = new Set([
+  'tic', 'onu', 'oit', 'unicef', 'pnud', 'bID', 'fetchef'
+])
+
+/**
+ * Convierte un texto en MAYÚSCULAS al formato "Tipo Título":
+ * cada palabra con inicial mayúscula y los conectores en minúscula.
+ *
+ *   "COMITÉ DE SISTEMA ELECTORAL, DERECHOS HUMANOS Y EQUIDAD SOCIAL"
+ *   → "Comité de Sistema Electoral, Derechos Humanos y Equidad Social"
+ */
+const formatearTitulo = (texto) => {
+  if (!texto) return ''
+
+  return String(texto)
+    .toLowerCase()
+    .split(/([\s,]+)/) // separa palabras conservando espacios y comas
+    .map((parte, indice) => {
+      // Separadores: se devuelven tal cual
+      if (/^[\s,]+$/.test(parte)) return parte
+
+      const palabra = parte.trim()
+      if (!palabra) return parte
+
+      // La primera palabra siempre con mayúscula
+      if (indice === 0) {
+        return palabra.charAt(0).toUpperCase() + palabra.slice(1)
+      }
+
+      // Conectores en minúscula
+      if (CONECTORES.has(palabra)) return palabra
+
+      // Siglas y nombres propios: todo en mayúscula
+      if (EXCEPCIONES.has(palabra)) return palabra.toUpperCase()
+
+      return palabra.charAt(0).toUpperCase() + palabra.slice(1)
+    })
+    .join('')
 }
 
 // ========================================== //

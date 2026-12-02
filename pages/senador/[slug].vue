@@ -106,6 +106,19 @@
           </div>
         </div>
 
+        <!-- ============================================ -->
+        <!-- TRABAJO LEGISLATIVO DEL SENADOR               -->
+        <!-- 6 contadores: 2 legislación, 2 fiscalización, -->
+        <!-- 2 gestión. Cada uno enlaza con el filtro.     -->
+        <!-- ============================================ -->
+        <div class="border-b border-gray-200 bg-[#FDFCF8]">
+          <ConteosLegislativos
+            v-if="senator.name && senator.slug"
+            :nombre="senator.name"
+            :slug="senator.slug"
+          />
+        </div>
+
         <!-- SEGUNDA FILA: 3 columnas iguales -->
         <div class="grid grid-cols-1 sm:grid-cols-3">
           <!-- Columna 1: Datos personales -->
@@ -292,6 +305,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useSenadores } from '~/composables/useSenadores'
 import NoticiasSenador from '~/components/NoticiasSenador.vue'
+import ConteosLegislativos from '~/components/senador/ConteosLegislativos.vue'
 
 const route = useRoute()
 const { getSenadorBySlug, getSuplenteByTitularId, cargando, error } = useSenadores()

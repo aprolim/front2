@@ -2,6 +2,93 @@
   <div class="senate-chamber" @mouseleave="handleMouseLeave">
     <div class="background-container">
       <!-- ========================================== -->
+      <!-- BUSCADOR DE SENADORES (Tailwind puro)      -->
+      <!--                                             -->
+      <!-- Ancho: justo el necesario para el texto.   -->
+      <!-- El placeholder mide ~292px y el padding    -->
+      <!-- de la lupa y el botón suman 84px, así que  -->
+      <!-- 26rem (416px) lo deja con un margen     -->
+      <!-- mínimo sin estirarse.                      -->
+      <!-- ========================================== -->
+      <div class="w-full flex justify-center px-3 pb-4">
+        <div class="relative w-full max-w-[26rem]">
+          <!-- Lupa -->
+          <svg
+            class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 md:w-5 md:h-5 text-[#611717]"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+
+          <!-- Campo -->
+          <input
+            v-model="busquedaSenador"
+            type="text"
+            class="w-full rounded-full border border-gray-400 bg-white py-2.5 pl-11 pr-10 text-sm md:text-base text-gray-700 placeholder-gray-400 outline-none transition focus:border-[#611717] focus:ring-2 focus:ring-[#611717]/20"
+            placeholder="Filtrar trabajo legislativo por senador(a)"
+            autocomplete="off"
+            @input="onBuscarSenador"
+            @focus="sugerenciasVisibles = true"
+            @blur="ocultarSugerencias"
+            @keydown.enter.prevent="irAlPrimerResultado"
+            @keydown.esc="limpiarBusquedaSenador"
+          />
+
+          <!-- Botón limpiar -->
+          <button
+            v-if="busquedaSenador"
+            type="button"
+            class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 hover:text-[#611717] transition-colors"
+            title="Limpiar"
+            @mousedown.prevent
+            @click="limpiarBusquedaSenador"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" class="w-full h-full">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
+          <!-- Sugerencias -->
+          <div
+            v-if="sugerenciasVisibles && resultadosSenadores.length > 0"
+            class="absolute top-full left-0 right-0 z-50 mt-2 max-h-80 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-xl"
+          >
+            <button
+              v-for="s in resultadosSenadores"
+              :key="s.id"
+              type="button"
+              class="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[#611717]/5"
+              @mousedown.prevent="irAlSenador(s)"
+            >
+              <img
+                :src="s.foto || defaultAvatar"
+                :alt="s.name"
+                class="w-10 h-10 shrink-0 rounded-full border-2 border-[#611717] object-cover"
+                @error="(e) => (e.target.src = defaultAvatar)"
+              />
+              <span class="flex min-w-0 flex-col">
+                <span class="text-sm font-bold leading-tight text-[#611717] break-words">
+                  {{ s.name }}
+                </span>
+                <span class="text-xs leading-snug text-gray-500 break-words">
+                  {{ s.department }}<template v-if="s.partyShort"> · {{ s.partyShort }}</template>
+                </span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Sin resultados -->
+          <div
+            v-else-if="sugerenciasVisibles && busquedaSenador.trim().length >= 2 && resultadosSenadores.length === 0"
+            class="absolute top-full left-0 right-0 z-50 mt-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-center text-xs text-gray-500 shadow-xl"
+          >
+            No se encontró ningún senador con ese nombre
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
       <!-- BOTÓN TITULARES/SUPLENTES                  -->
       <!-- ========================================== -->
       <div class="botones-padre">
@@ -359,6 +446,77 @@ const tooltipSide = ref('right')
 const isNavigating = ref(false)
 const filtroPartido = ref(null)
 const tipoVisualizacion = ref('titulares')
+
+// ============================================
+// BUSCADOR DE SENADORES
+//
+// Busca por nombre entre titulares y suplentes. Al elegir una sugerencia
+// (o pulsar Enter con un resultado) navega directo al perfil.
+//
+// La búsqueda ignora tildes y mayúsculas: "crispin" encuentra "Crispín".
+// ============================================
+const busquedaSenador = ref('')
+const sugerenciasVisibles = ref(false)
+
+/** Quita tildes y pasa a minúsculas para comparar. */
+const normalizarTexto = (t) =>
+  String(t || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+
+/** Senadores que coinciden con lo escrito (máximo 8 sugerencias). */
+const resultadosSenadores = computed(() => {
+  const q = normalizarTexto(busquedaSenador.value)
+  if (q.length < 2) return []
+
+  return senadores.value
+    .filter((s) => s.name && normalizarTexto(s.name).includes(q))
+    // Titulares primero, luego por nombre
+    .sort((a, b) => {
+      if (a.tipo !== b.tipo) return a.tipo === 'titular' ? -1 : 1
+      return String(a.name).localeCompare(String(b.name), 'es')
+    })
+    .slice(0, 8)
+})
+
+const onBuscarSenador = () => {
+  sugerenciasVisibles.value = true
+}
+
+/** Cierra la lista con un pequeño retardo para permitir el clic. */
+const ocultarSugerencias = () => {
+  setTimeout(() => { sugerenciasVisibles.value = false }, 150)
+}
+
+const limpiarBusquedaSenador = () => {
+  busquedaSenador.value = ''
+  sugerenciasVisibles.value = false
+}
+
+/** Navega al perfil del senador elegido. */
+const irAlSenador = (senador) => {
+  if (!senador || !senador.slug) return
+
+  if (isNavigating.value) return
+  isNavigating.value = true
+
+  if (senador.tipo === 'suplente') {
+    router.push(`/senador/suplente/${senador.slug}`)
+  } else {
+    router.push(`/senador/${senador.slug}`)
+  }
+
+  limpiarBusquedaSenador()
+}
+
+/** Enter: abre el primer resultado. */
+const irAlPrimerResultado = () => {
+  if (resultadosSenadores.value.length > 0) {
+    irAlSenador(resultadosSenadores.value[0])
+  }
+}
 
 // ============================================
 // FUNCIONES PARA GUARDAR/RESTAURAR ESTADO
@@ -772,14 +930,14 @@ const updateTooltipPosition = (event) => {
     const windowWidth = window.innerWidth
     const tooltipWidth = isMobile ? 300 : 400
     
-    if (mouseX + tooltipWidth > windowWidth - 20) {
+    if (mouseX + tooltipWidth > windowWidth - 120) {
       tooltipSide.value = 'left'
     } else {
       tooltipSide.value = 'right'
     }
     
     const offsetX = isMobile ? 0 : (tooltipSide.value === 'left' ? -tooltipWidth + 350 : 25)
-    const offsetY = isMobile ? -20 : -20
+    const offsetY = isMobile ? -80 : -80
     
     tooltipPosition.value = {
       x: event.clientX + offsetX,
