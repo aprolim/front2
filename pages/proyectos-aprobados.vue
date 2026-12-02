@@ -342,15 +342,16 @@ const nextPage = () => { if (page.value < totalPages.value) irAPagina(page.value
 onMounted(() => {
   // Re-lee la gestion guardada (en SSR el store nace sin localStorage)
   gestionStore.sincronizarDesdeStorage()
-  cargarDocumentos()
-  
-  // Si se llega desde el perfil de un senador (?proyectista=Nombre),
-  // se aplica ese filtro antes de la primera carga.
+
+  // IMPORTANTE: el filtro por proyectista se lee de la URL ANTES de la
+  // primera carga. Si se llamara primero a cargarDocumentos(), se pedirían
+  // todos los documentos sin filtrar y la página mostraría todo.
   const proyectistaUrl = route.query.proyectista
   if (proyectistaUrl && typeof proyectistaUrl === 'string' && proyectistaUrl.trim()) {
     filters.value.proyectista = proyectistaUrl.trim()
   }
 
+  cargarDocumentos()
   cargarProyectistas()
 })
 </script>
