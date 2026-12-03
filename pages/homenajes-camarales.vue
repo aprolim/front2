@@ -56,6 +56,8 @@
           </button>
         </div>
       </div>
+      <!-- Botones de gestión legislativa -->
+      <GestionSelector @cambio="cargarDocumentos" />
       <div v-if="!loading && !error" class="mb-4 text-sm text-gray-500">
         Mostrando <strong class="text-[#611717]">{{ documentos.length }}</strong> de <strong class="text-[#611717]">{{ total }}</strong> homenaje{{ total !== 1 ? 's' : '' }}
         <span v-if="filters.search"> para "<strong>{{ filters.search }}</strong>"</span>

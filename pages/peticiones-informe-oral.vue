@@ -97,6 +97,9 @@
         </span>
       </div>
 
+      <!-- Botones de gestión legislativa -->
+      <GestionSelector @cambio="cargarDocumentos" />
+
       <!-- Loading -->
       <div v-if="loading" class="bg-white rounded-lg shadow-sm py-16 text-center">
         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#611717] mx-auto"></div>
