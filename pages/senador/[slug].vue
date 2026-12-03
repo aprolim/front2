@@ -79,7 +79,10 @@
             <!-- Columna 2: Nombre y cargo -->
             <div class="sm:col-span-6 py-[3vw] sm:py-[1.2vw] sm:ml-[-1vw] flex flex-col justify-center text-center sm:text-left">
               <h1 class="text-[5.4vw] sm:text-[1.8vw] font-bold text-senado-primary">{{ senator.name }}</h1>
-              <p class="text-[3.3vw] sm:text-[1.1vw] text-black">Senador por {{ senator.department }}</p>
+              <!-- "Senador" o "Senadora" según el campo sexo (M/F) -->
+              <p class="text-[3.3vw] sm:text-[1.1vw] text-black">
+                {{ cargoSenador(senator) }} por {{ senator.department }}
+              </p>
               <p v-if="senator.cargo" class="font-semibold text-[3vw] sm:text-[1vw] leading-tight">
                 {{ senator.cargo }}
               </p>
@@ -247,7 +250,7 @@
             <div class="absolute bottom-[-8vw] sm:bottom-[-3vw] left-1/2 -translate-x-1/2 bg-black/70 text-white text-[2.4vw] sm:text-[0.9vw] px-[4vw] sm:px-[2vw] py-[1.5vw] sm:py-[0.8vw] rounded-[1.5vw] sm:rounded-[0.6vw] text-center backdrop-blur-sm whitespace-nowrap max-w-[80vw] sm:max-w-none">
               <span class="font-bold">{{ senator?.name }}</span>
               <span class="mx-[1.5vw] sm:mx-[0.8vw] text-gray-400">|</span>
-              <span>Senador por {{ senator?.department }}</span>
+              <span>{{ cargoSenador(senator) }} por {{ senator?.department }}</span>
             </div>
           </div>
         </div>
@@ -340,6 +343,23 @@ const getInitials = (name) => {
     return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
   }
   return name.substring(0, 2).toUpperCase()
+}
+
+/**
+ * Devuelve "Senador" o "Senadora" según el campo `sexo` del senador.
+ *
+ *   sexo = 'F'  →  "Senadora"
+ *   sexo = 'M'  →  "Senador"
+ *   sin dato    →  "Senador(a)"  (forma neutra, nunca incorrecta)
+ *
+ * No se deduce del cargo: muchas senadoras tienen cargos escritos en
+ * masculino ("Senador Suplente", "PRESIDENTE DE COMISIÓN").
+ */
+const cargoSenador = (s) => {
+  if (!s) return 'Senador(a)'
+  if (s.sexo === 'F') return 'Senadora'
+  if (s.sexo === 'M') return 'Senador'
+  return 'Senador(a)'
 }
 
 const getMapaDepartamento = (departamento) => {
