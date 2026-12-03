@@ -105,7 +105,7 @@
               <span 
                 class="px-[2.4vw] sm:px-[1vw] py-[0.6vw] sm:py-[0.3vw] w-[22vw] sm:w-[10vw] rounded-full text-black text-[2.4vw] sm:text-[0.8vw] mt-[2vw] sm:mt-[1vw] text-center"
               >
-                {{ suplente.party?.toUpperCase() }}
+                {{ suplente.party?.toUpperCase() == 'LIBRE' ?  'ALIANZA LIBRE': suplente.party?.toUpperCase() }}
               </span>
             </div>
           </div>

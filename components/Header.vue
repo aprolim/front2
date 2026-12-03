@@ -172,7 +172,7 @@
         <!-- Marca de agua -->
         <div
           class="absolute inset-0 pointer-events-none z-0"
-          style="background-image: url('/images/LogoDorado.svg'); background-repeat: no-repeat; background-position: center; background-size: 70%; opacity: 0.15; filter: grayscale(100%)"
+          style="background-image: url('/images/escudo.svg'); background-repeat: no-repeat; background-position: center; background-size: 70%; opacity: 0.35; filter: grayscale(100%) brightness(0.58)"
         ></div>
 
         <!-- Contenido del menú -->
