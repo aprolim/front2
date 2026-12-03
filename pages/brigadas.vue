@@ -175,7 +175,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useVolver } from '~/composables/useVolver'
 import { usePlenoCamaral } from '~/composables/usePlenoCamaral'
 
@@ -211,6 +211,16 @@ try {
 } catch (err) {
   console.warn('⚠️ [brigadas] Error al cargar:', err?.message || err)
 }
+
+// Si la carga SSR falló, se reintenta desde el navegador para que la
+// página nunca quede con el spinner eterno al abrir la URL directamente.
+onMounted(() => {
+  if (!estado.value.cargada || estado.value.senadores.length === 0) {
+    cargar(true).catch((e) =>
+      console.warn('⚠️ [brigadas] Reintento fallido:', e?.message || e)
+    )
+  }
+})
 
 const reintentar = () => {
   cargar(true).catch((e) => console.warn('⚠️ [brigadas]', e?.message || e))

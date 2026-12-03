@@ -30,11 +30,24 @@ export const usePlenoCamaral = () => {
     _inicioCarga: 0
   }))
 
-  /** Resuelve una ruta relativa de foto contra el backend. */
+  /**
+   * Resuelve una ruta relativa de foto contra el backend.
+   *
+   * ⚠️ Los nombres de archivo tienen espacios ("WILDER VELIZ ARMAS-...png").
+   * Sin codificarlos, `new Image()` falla al precargar y la página se queda
+   * sin pintar ninguna foto. Se codifica cada segmento de la ruta.
+   */
   const resolverFoto = (foto) => {
     if (!foto) return ''
     if (/^https?:\/\//i.test(foto) || foto.startsWith('data:')) return foto
-    return `${API_HOST}${foto.startsWith('/') ? '' : '/'}${foto}`
+
+    const ruta = foto.startsWith('/') ? foto : `/${foto}`
+    const codificada = ruta
+      .split('/')
+      .map((segmento) => encodeURIComponent(segmento))
+      .join('/')
+
+    return `${API_HOST}${codificada}`
   }
 
   /** Normaliza las fotos a URLs absolutas una sola vez al cargar. */

@@ -71,7 +71,11 @@
             <!-- Columna 2: Nombre y cargo -->
             <div class="sm:col-span-6 py-[3vw] sm:py-[1.2vw] sm:ml-[-1vw] flex flex-col justify-center text-center sm:text-left">
               <h1 class="text-[5.4vw] sm:text-[1.8vw] font-bold text-senado-primary">{{ suplente.name }}</h1>
-              <p class="text-[3.3vw] sm:text-[1.1vw] text-black">Senador Suplente por {{ suplente.department }}</p>
+              <!-- "Senador Suplente" / "Senadora Suplente" según el campo
+                   sexo. Sin dato se usa la forma neutra. -->
+              <p class="text-[3.3vw] sm:text-[1.1vw] text-black">
+                {{ cargoSuplente(suplente) }} por {{ suplente.department }}
+              </p>
               <p class="text-[2.7vw] sm:text-[0.9vw] text-gray-500">
                 Senador Titular: 
                 <NuxtLink 
@@ -195,52 +199,7 @@
         </div>
       </div>
 
-      <!-- PROYECTOS DE LEY DESTACADOS -->
-      <div v-if="suplente.proyectosLey && suplente.proyectosLey.lista && suplente.proyectosLey.lista.length > 0" 
-           class="bg-white rounded-[2vw] sm:rounded-[1.2vw] shadow-lg overflow-hidden mt-[3vw] sm:mt-[1.5vw]">
-        <div class="bg-[#EDEEED] border-b border-gray-200 px-[3vw] sm:px-[1.5vw] py-[2vw] sm:py-[1vw]">
-          <div class="flex flex-wrap items-center justify-between gap-[2vw] sm:gap-[1vw]">
-            <h2 class="text-[4vw] sm:text-[1.5vw] font-bold text-senado-primary flex items-center gap-[2vw] sm:gap-[1vw]">
-              <Icon name="mdi:star" class="w-[5vw] sm:w-[1.5vw] h-[5vw] sm:h-[1.5vw] text-senado-primary" />
-              <span>Proyectos de Ley Destacados</span>
-            </h2>
-            <div class="flex items-center gap-[2vw] sm:gap-[1vw]">
-              <span v-if="suplente.proyectosLey.cantidad > 3" 
-                    class="text-[2vw] sm:text-[0.7vw] font-medium text-senado-primary bg-senado-primary/10 px-[2vw] sm:px-[1vw] py-[0.3vw] sm:py-[0.2vw] rounded-full">
-                {{ suplente.proyectosLey.cantidad }} proyectos presentados
-              </span>
-              <span v-else 
-                    class="text-[2vw] sm:text-[0.7vw] font-medium text-senado-primary bg-senado-primary/10 px-[2vw] sm:px-[1vw] py-[0.3vw] sm:py-[0.2vw] rounded-full">
-                {{ suplente.proyectosLey.cantidad }} proyecto{{ suplente.proyectosLey.cantidad > 1 ? 's' : '' }}
-              </span>
-            </div>
-          </div>
-        </div>
-        
-        <div class="p-[3vw] sm:p-[1.5vw]">
-          <ul class="space-y-[1.5vw] sm:space-y-[0.6vw]">
-            <li v-for="(proyecto, index) in proyectosDestacados" 
-                :key="index"
-                class="text-[2.7vw] sm:text-[0.9vw] text-gray-700 flex items-start gap-[2vw] sm:gap-[0.8vw]">
-              <Icon name="mdi:check-circle" class="w-[2.5vw] sm:w-[1vw] h-[2.5vw] sm:h-[1vw] text-senado-primary flex-shrink-0 mt-[0.2vw] sm:mt-[0.1vw]" />
-              <span>{{ proyecto }}</span>
-            </li>
-          </ul>
-
-          <div v-if="suplente.proyectosLey.lista.length > 3" 
-               class="mt-[2.5vw] sm:mt-[1vw] pt-[2vw] sm:pt-[0.8vw] border-t border-gray-200">
-            <div class="flex items-center gap-[2vw] sm:gap-[0.8vw] text-[2.4vw] sm:text-[0.8vw] text-gray-500">
-              <Icon name="mdi:information" class="w-[4vw] sm:w-[1.2vw] h-[4vw] sm:h-[1.2vw] text-senado-primary flex-shrink-0" />
-              <span>
-                Se muestran los <strong>3 proyectos más destacados</strong> de un total de 
-                <strong> {{ suplente.proyectosLey.cantidad }}</strong> proyectos presentados por el senador suplente.
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 🔥 NOTICIAS RELACIONADAS CON EL SUPLENTE -->
+      <!-- NOTICIAS RELACIONADAS CON EL SUPLENTE -->
       <!-- <NoticiasSenador 
         :senador-id="suplente.id" 
         :nombre-senador="suplente.name"
@@ -283,7 +242,7 @@
             <div class="absolute bottom-[-8vw] sm:bottom-[-3vw] left-1/2 -translate-x-1/2 bg-black/70 text-white text-[2.4vw] sm:text-[0.9vw] px-[4vw] sm:px-[2vw] py-[1.5vw] sm:py-[0.8vw] rounded-[1.5vw] sm:rounded-[0.6vw] text-center backdrop-blur-sm whitespace-nowrap max-w-[80vw] sm:max-w-none">
               <span class="font-bold">{{ suplente?.name }}</span>
               <span class="mx-[1.5vw] sm:mx-[0.8vw] text-gray-400">|</span>
-              <span>Senador Suplente por {{ suplente?.department }}</span>
+              <span>{{ cargoSuplente(suplente) }} por {{ suplente?.department }}</span>
             </div>
           </div>
         </div>
@@ -330,11 +289,6 @@ onBeforeUnmount(() => {
   if (temporizador) clearTimeout(temporizador)
 })
 
-const proyectosDestacados = computed(() => {
-  if (!suplente.value?.proyectosLey?.lista) return []
-  return suplente.value.proyectosLey.lista.slice(0, 3)
-})
-
 const volver = () => {
   if (window.history.length > 1) {
     window.history.back()
@@ -367,6 +321,20 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleKeydown)
   document.body.style.overflow = 'auto'
 })
+
+/**
+ * Devuelve "Senador Suplente" o "Senadora Suplente" según el campo `sexo`.
+ *
+ *   sexo = 'F'  →  "Senadora Suplente"
+ *   sexo = 'M'  →  "Senador Suplente"
+ *   sin dato    →  "Senador(a) Suplente"  (forma neutra)
+ */
+const cargoSuplente = (s) => {
+  if (!s) return 'Senador(a) Suplente'
+  if (s.sexo === 'F') return 'Senadora Suplente'
+  if (s.sexo === 'M') return 'Senador Suplente'
+  return 'Senador(a) Suplente'
+}
 
 const getMapaDepartamento = (departamento) => {
   const mapas = {

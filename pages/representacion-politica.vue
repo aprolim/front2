@@ -298,7 +298,7 @@ import { useVolver } from '~/composables/useVolver'
 
 const { volver, textoVolver } = useVolver()
 
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { usePlenoCamaral } from '~/composables/usePlenoCamaral'
 import { partidosData } from '~/data/partidos'
 
@@ -335,6 +335,18 @@ const { estado, cargar } = usePlenoCamaral()
 const senadores = computed(() => estado.value.senadores)
 const cargando = computed(() => !estado.value.cargada && !estado.value.error)
 
+// ============================================
+// CARGA DE DATOS
+//
+// `cargar()` se ejecuta aquí para que el HTML llegue ya con los datos
+// cuando la página se abre directamente (SSR).
+//
+// PROBLEMA que resuelve el onMounted de abajo: si el fetch del lado del
+// servidor falla o no termina a tiempo, el estado se hidrata con
+// `cargada: false` y la página se quedaría con el spinner para siempre.
+// Al navegar desde la raíz sí funcionaba porque en ese caso la carga la
+// hace el navegador, no el servidor.
+// ============================================
 try {
   const p = cargar()
   if (p && typeof p.catch === 'function') {
@@ -343,6 +355,17 @@ try {
 } catch (err) {
   console.warn('⚠️ [representacion-politica] Error al cargar:', err?.message || err)
 }
+
+onMounted(() => {
+  // Si tras hidratar no hay datos (el SSR falló), se recarga desde el
+  // navegador con `forzar = true`.
+  if (!estado.value.cargada || estado.value.senadores.length === 0) {
+    console.log('🔄 [representacion-politica] Sin datos tras SSR, recargando en el cliente...')
+    cargar(true).catch((e) =>
+      console.warn('⚠️ [representacion-politica] Reintento fallido:', e?.message || e)
+    )
+  }
+})
 
 // ============================================
 // ESTADO

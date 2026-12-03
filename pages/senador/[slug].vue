@@ -100,7 +100,7 @@
               <span 
                 class="px-[2.4vw] sm:px-[1vw] py-[0.6vw] sm:py-[0.3vw] w-[22vw] sm:w-[10vw] rounded-full text-black text-[2.4vw] sm:text-[0.8vw] mt-[2vw] sm:mt-[1vw] text-center"
               >
-                {{ senator.party?.toUpperCase() }}
+                {{ senator.party?.toUpperCase() == 'LIBRE' ?  'ALIANZA LIBRE': senator.party?.toUpperCase() }}
               </span>
             </div>
           </div>
@@ -172,7 +172,7 @@
 
           <!-- Columna 2: Mapa -->
           <div class="p-[3vw] sm:p-[1.2vw] border-b sm:border-r border-gray-200 flex flex-col items-center justify-start">
-            <h3 class="text-[3vw] sm:text-[1vw] font-semibold text-gray-600 mb-[2vw] sm:mb-[1vw] text-left w-full">DISTRITO ELECTORAL</h3>
+            <h3 class="text-[3vw] sm:text-[1vw] font-semibold text-gray-600 mb-[2vw] sm:mb-[1vw] text-left w-full">DEPARTAMENTO {{ senator.department.toUpperCase() }}</h3>
             <img 
               :src="getMapaDepartamento(senator.department)" 
               :alt="'Mapa de ' + senator.department"
@@ -197,52 +197,7 @@
         </div>
       </div>
 
-      <!-- PROYECTOS DE LEY DESTACADOS -->
-      <div v-if="senator.proyectosLey && senator.proyectosLey.lista && senator.proyectosLey.lista.length > 0" 
-           class="bg-white rounded-[2vw] sm:rounded-[1.2vw] shadow-lg overflow-hidden mt-[3vw] sm:mt-[1.5vw]">
-        <div class="bg-[#EDEEED] border-b border-gray-200 px-[3vw] sm:px-[1.5vw] py-[2vw] sm:py-[1vw]">
-          <div class="flex flex-wrap items-center justify-between gap-[2vw] sm:gap-[1vw]">
-            <h2 class="text-[4vw] sm:text-[1.5vw] font-bold text-senado-primary flex items-center gap-[2vw] sm:gap-[1vw]">
-              <Icon name="mdi:star" class="w-[5vw] sm:w-[1.5vw] h-[5vw] sm:h-[1.5vw] text-senado-primary" />
-              <span>Proyectos de Ley Destacados</span>
-            </h2>
-            <div class="flex items-center gap-[2vw] sm:gap-[1vw]">
-              <span v-if="senator.proyectosLey.cantidad > 3" 
-                    class="text-[2vw] sm:text-[0.7vw] font-medium text-senado-primary bg-senado-primary/10 px-[2vw] sm:px-[1vw] py-[0.3vw] sm:py-[0.2vw] rounded-full">
-                {{ senator.proyectosLey.cantidad }} proyectos presentados
-              </span>
-              <span v-else 
-                    class="text-[2vw] sm:text-[0.7vw] font-medium text-senado-primary bg-senado-primary/10 px-[2vw] sm:px-[1vw] py-[0.3vw] sm:py-[0.2vw] rounded-full">
-                {{ senator.proyectosLey.cantidad }} proyecto{{ senator.proyectosLey.cantidad > 1 ? 's' : '' }}
-              </span>
-            </div>
-          </div>
-        </div>
-        
-        <div class="p-[3vw] sm:p-[1.5vw]">
-          <ul class="space-y-[1.5vw] sm:space-y-[0.6vw]">
-            <li v-for="(proyecto, index) in proyectosDestacados" 
-                :key="index"
-                class="text-[2.7vw] sm:text-[0.9vw] text-gray-700 flex items-start gap-[2vw] sm:gap-[0.8vw]">
-              <Icon name="mdi:check-circle" class="w-[2.5vw] sm:w-[1vw] h-[2.5vw] sm:h-[1vw] text-senado-primary flex-shrink-0 mt-[0.2vw] sm:mt-[0.1vw]" />
-              <span>{{ proyecto }}</span>
-            </li>
-          </ul>
-
-          <div v-if="senator.proyectosLey.lista.length > 3" 
-               class="mt-[2.5vw] sm:mt-[1vw] pt-[2vw] sm:pt-[0.8vw] border-t border-gray-200">
-            <div class="flex items-center gap-[2vw] sm:gap-[0.8vw] text-[2.4vw] sm:text-[0.8vw] text-gray-500">
-              <Icon name="mdi:information" class="w-[4vw] sm:w-[1.2vw] h-[4vw] sm:h-[1.2vw] text-senado-primary flex-shrink-0" />
-              <span>
-                Se muestran los <strong>3 proyectos más destacados</strong> de un total de 
-                <strong> {{ senator.proyectosLey.cantidad }}</strong> proyectos presentados por el senador.
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 🔥 NOTICIAS RELACIONADAS CON EL SENADOR -->
+      <!-- NOTICIAS RELACIONADAS CON EL SENADOR -->
       <!-- <NoticiasSenador 
         :senador-id="senator.id" 
         :nombre-senador="senator.name"
@@ -338,11 +293,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (temporizador) clearTimeout(temporizador)
-})
-
-const proyectosDestacados = computed(() => {
-  if (!senator.value?.proyectosLey?.lista) return []
-  return senator.value.proyectosLey.lista.slice(0, 3)
 })
 
 const suplenteData = computed(() => {
